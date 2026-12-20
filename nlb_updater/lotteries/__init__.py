@@ -6,6 +6,7 @@ from typing import List, Optional, Sequence, Type
 
 from ..base import Lottery
 from .ada_sampatha import AdaSampatha
+from .ayubo import Ayubo
 from .dhana_nidhanaya import DhanaNidhanaya
 from .govisetha import Govisetha
 from .handahana import Handahana
@@ -16,7 +17,7 @@ from .suba_dawasak import SubaDawasak
 
 _ALL: Sequence[Type[Lottery]] = (
     MahajanaSampatha, Govisetha, MegaPower, DhanaNidhanaya,
-    SubaDawasak, Handahana, NLBJaya, AdaSampatha,
+    SubaDawasak, Handahana, NLBJaya, AdaSampatha, Ayubo,
 )
 
 REGISTRY: "OrderedDict[str, Type[Lottery]]" = OrderedDict((c.key, c) for c in _ALL)

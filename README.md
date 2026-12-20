@@ -6,7 +6,7 @@ The Firestore layout (collection names, document ids, field names) is the same
 as your old per-lottery repos, so the Flutter app needs no changes.
 
 Lotteries: `mahajana-sampatha`, `govisetha`, `mega-power`, `dhana-nidhanaya`,
-`suba-dawasak`, `handahana`, `nlb-jaya`, `ada-sampatha`  (`python -m nlb_updater --list`).
+`suba-dawasak`, `handahana`, `nlb-jaya`, `ada-sampatha`, `ayubo`  (`python -m nlb_updater --list`).
 
 ## Firestore cost (free tier: 50k reads / 20k writes per day)
 
@@ -23,7 +23,7 @@ updated with `Increment`/`ArrayUnion` (1 write, no read).
 
 1. Create a new GitHub repo and push these files.
 2. Repo **Settings → Secrets and variables → Actions → New secret**:
-   `FIREBASE_SERVICE_ACCOUNT_JSON` = the full service-account JSON (raw or base64).
+   `FIREBASE_SERVICE_ACCOUNT_JSON` (or `FIREBASE_CREDENTIALS`) = the full service-account JSON (raw or base64).
    Nothing is written to disk.
 3. **One-time migration** (Mega Power stored `draw_number` only as a string, so its
    latest draw could only be found by reading the whole collection):
@@ -38,9 +38,9 @@ updated with `Increment`/`ArrayUnion` (1 write, no read).
    whole collection every run.
 4. **Verify the parsers against your existing data** (read-only, 1 read + 1 page
    per lottery): `python -m nlb_updater --verify`. Every line should say `OK`.
-5. Run the workflow once manually (**Actions → Update NLB lottery results → Run
+5. Run the workflow once manually (**Actions → NLB Auto Update → Run
    workflow**, tick *dry run*), check the log, then let the schedule take over.
-6. Disable the 8 old repos' workflows.
+6. Disable the 9 old repos' workflows.
 
 ## Commands
 

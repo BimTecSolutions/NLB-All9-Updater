@@ -187,3 +187,13 @@ def test_exit_codes():
     assert exit_code([Report("a"), Report("b", status="fetch_error")]) == 0
     assert exit_code([Report("a", status="fetch_error"), Report("b", status="fetch_error")]) == 1
     assert exit_code([Report("a", status="error")]) == 1
+
+
+def test_ayubo_and_unpublished_page():
+    lot = L("ayubo")
+    ok = page("Draw No: 0030 Date: Monday November 16, 2026 K 1 2 3 4 Prize Structure 9 9 9 9 Z")
+    r = lot.parse(ok, 30, "u")
+    assert r["main_result"] == {"letter": "K", "numbers": ["1", "2", "3", "4"],
+                                "numbers_int": [1, 2, 3, 4]}
+    assert r["date_iso"] == "2026-11-16T00:00:00" and lot.doc_id(30) == "ayubo_0030"
+    assert lot.parse(ok, 31, "u") is None      # page shows draw 30, so 31 is unpublished
