@@ -14,6 +14,7 @@ on:
         type: boolean
         default: false
 
+# Never run two updates at once; a queued run replaces an older queued one.
 concurrency:
   group: nlb-updater
   cancel-in-progress: false
@@ -24,21 +25,29 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
+
       - run: pip install -r requirements.txt
+
+      # Optional: only if some page really needs a JavaScript browser.
+      # Enable by creating a repository *variable* ENABLE_SELENIUM = 1
       - name: Install Selenium (optional)
         if: ${{ vars.ENABLE_SELENIUM == '1' }}
         run: pip install selenium
+
       - name: Run updater
         env:
+          # Either secret name works - use whichever you created.
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
           FIREBASE_CREDENTIALS: ${{ secrets.FIREBASE_CREDENTIALS }}
+          PYTHONUNBUFFERED: "1"
           ENABLE_SELENIUM: ${{ vars.ENABLE_SELENIUM }}
           ONLY: ${{ inputs.only }}
           DRY_RUN: ${{ inputs.dry_run }}
