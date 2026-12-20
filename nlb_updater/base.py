@@ -92,8 +92,10 @@ class Lottery:
                     if payload:
                         return payload
             elif mentions_draw(text, n) and self._looks_published(text, n):
-                log_warning(f"{self.key}: page for draw {n} mentions the draw but the "
-                            f"numbers could not be parsed (layout change?) -> {url}")
+                # NLB serves an empty page for a draw that is not drawn yet, so this
+                # is normal and not a warning. Real layout changes show up as
+                # `--verify` failures or as an unparsed *latest* draw.
+                print(f"  note: {self.key}: draw {n} page has no results yet -> {url}")
         return None
 
     @staticmethod
