@@ -9,6 +9,7 @@ an optional, budget-capped fallback for pages that really need JavaScript.
 from __future__ import annotations
 
 import re
+import os
 import time
 from dataclasses import dataclass
 from typing import Optional
@@ -61,6 +62,11 @@ class NlbClient:
         })
         self._selenium_budget = selenium_budget
         self._driver = None
+        # Fail fast when nlb.lk is unreachable (e.g. blocks the runner's IP):
+        # after this many transport failures in a row stop trying.
+        self._net_fail_streak = 0
+        self._max_net_fails = 4
+        self._deadline = time.monotonic() + float(os.environ.get("RUN_DEADLINE_SECONDS", "300"))
 
     # ---------------------------------------------------------------- requests
     def _throttle(self) -> None:
@@ -82,12 +88,12 @@ class NlbClient:
     def _request(self, url: str) -> requests.Response:
         self._throttle()
         self.requests_made += 1
-        r = self.session.get(url, timeout=self.timeout, allow_redirects=True)
+        r = self.session.get(url, timeout=(8, self.timeout), allow_redirects=True)
         for _ in range(2):  # at most two challenge rounds
             if r.status_code == 200 and is_challenge(r.text) and self._solve(url, r.text):
                 self._throttle()
                 self.requests_made += 1
-                r = self.session.get(url, timeout=self.timeout, allow_redirects=True)
+                r = self.session.get(url, timeout=(8, self.timeout), allow_redirects=True)
             else:
                 break
         return r
@@ -95,9 +101,15 @@ class NlbClient:
     def get(self, url: str) -> Response:
         last_err = ""
         for attempt in range(1, self.retries + 1):
+            if self._net_fail_streak >= self._max_net_fails:
+                return Response("error", None, error="nlb.lk unreachable (too many network failures)")
+            if time.monotonic() > self._deadline:
+                return Response("error", None, error="run deadline reached")
             try:
                 r = self._request(url)
+                self._net_fail_streak = 0
             except requests.RequestException as e:
+                self._net_fail_streak += 1
                 last_err = f"{type(e).__name__}: {e}"
             else:
                 if r.status_code == 404:
